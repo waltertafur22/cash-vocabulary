@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🛍️ ShopQuest - English Shopping Adventure</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#FFD700;--purple:#7C3AED;--pink:#EC4899;--cyan:#06B6D4;--green:#10B981;--orange:#F59E0B;--red:#EF4444;--blue:#3B82F6;--bg:#0F0A1E;--card:#1A1035;--card2:#241550;--text:#F0E6FF;--border:#3D2A7A;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+/* Stars bg */
+body::before{content:'';position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Ccircle cx='50' cy='80' r='1.5' fill='white' opacity='.4'/%3E%3Ccircle cx='150' cy='200' r='1' fill='white' opacity='.3'/%3E%3Ccircle cx='300' cy='50' r='2' fill='white' opacity='.5'/%3E%3Ccircle cx='350' cy='300' r='1' fill='white' opacity='.2'/%3E%3Ccircle cx='80' cy='350' r='1.5' fill='white' opacity='.4'/%3E%3Ccircle cx='220' cy='130' r='1' fill='white' opacity='.3'/%3E%3Ccircle cx='380' cy='170' r='1.5' fill='white' opacity='.5'/%3E%3Ccircle cx='10' cy='250' r='1' fill='white' opacity='.2'/%3E%3C/svg%3E") repeat;pointer-events:none;z-index:0;}
+/* HUD */
+#hud{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,5,30,.95);backdrop-filter:blur(12px);border-bottom:2px solid var(--purple);padding:8px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+#hud .logo{font-family:'Fredoka One',cursive;font-size:1.2rem;background:linear-gradient(135deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+#coin-display{display:flex;align-items:center;gap:4px;background:rgba(255,215,0,.15);border:1px solid var(--gold);border-radius:20px;padding:4px 10px;font-weight:800;color:var(--gold);}
+#xp-bar-wrap{flex:1;min-width:120px;}
+#xp-label{font-size:.7rem;color:#aaa;margin-bottom:2px;}
+#xp-bar{height:8px;background:#2D1B69;border-radius:10px;overflow:hidden;}
+#xp-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--cyan));border-radius:10px;transition:width .5s ease;width:0%;}
+#lives{display:flex;gap:3px;}
+#lives span{font-size:1.1rem;}
+#section-label{font-size:.75rem;background:var(--purple);padding:3px 8px;border-radius:10px;font-weight:700;}
+/* SCREENS */
+.screen{position:relative;z-index:1;min-height:100vh;padding-top:70px;display:none;flex-direction:column;align-items:center;justify-content:flex-start;}
+.screen.active{display:flex;}
+/* HOME */
+#home{background:radial-gradient(ellipse at 50% 0%,#2D1B69 0%,var(--bg) 70%);}
+.hero-title{font-family:'Fredoka One',cursive;font-size:clamp(2.5rem,8vw,5rem);text-align:center;line-height:1.1;margin-top:20px;background:linear-gradient(135deg,#fff 0%,var(--gold) 40%,var(--pink) 80%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:pulse 3s ease-in-out infinite;}
+@keyframes pulse{0%,100%{filter:brightness(1);}50%{filter:brightness(1.2);}}
+.hero-sub{text-align:center;font-size:1.1rem;color:#C4B5FD;margin:10px 0 30px;}
+.zones-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;width:100%;max-width:900px;padding:0 16px 40px;}
+.zone-card{background:var(--card);border:2px solid var(--border);border-radius:20px;padding:24px 16px;text-align:center;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+.zone-card::before{content:'';position:absolute;inset:0;opacity:0;transition:.3s;}
+.zone-card:hover{transform:translateY(-6px) scale(1.03);border-color:var(--gold);}
+.zone-card:hover::before{opacity:.1;}
+.zone-card .icon{font-size:2.8rem;display:block;margin-bottom:8px;}
+.zone-card h3{font-size:1rem;font-weight:800;margin-bottom:4px;}
+.zone-card p{font-size:.78rem;color:#A78BFA;}
+.zone-card .stars{font-size:.9rem;margin-top:6px;}
+.zone-card.locked{opacity:.5;cursor:not-allowed;}
+.zone-card.done{border-color:var(--green);}
+.zone-card.done::after{content:'✓';position:absolute;top:8px;right:8px;background:var(--green);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.8rem;}
+/* ACTIVITY AREA */
+#activity-screen{background:var(--bg);}
+.act-container{width:100%;max-width:800px;padding:16px;margin:0 auto;}
+.act-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.back-btn{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:10px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;font-size:.9rem;transition:.2s;}
+.back-btn:hover{background:var(--purple);}
+.act-title{font-family:'Fredoka One',cursive;font-size:1.6rem;background:linear-gradient(135deg,var(--gold),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.act-subtitle{font-size:.85rem;color:#A78BFA;}
+/* PROGRESS */
+.prog-wrap{margin-bottom:16px;}
+.prog-bar{height:10px;background:#1A1035;border-radius:10px;overflow:hidden;border:1px solid var(--border);}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));border-radius:10px;transition:width .4s ease;}
+.prog-text{font-size:.75rem;color:#aaa;text-align:right;margin-top:3px;}
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:16px;}
+.card h4{font-weight:800;margin-bottom:12px;font-size:1rem;}
+/* QUIZ */
+.quiz-q{font-size:1.1rem;font-weight:700;margin-bottom:16px;line-height:1.4;}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.quiz-opt{background:var(--card2);border:2px solid var(--border);color:var(--text);padding:12px 10px;border-radius:12px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;font-size:.95rem;transition:.25s;text-align:center;}
+.quiz-opt:hover:not(.disabled){background:var(--purple);border-color:var(--cyan);}
+.quiz-opt.correct{background:#065F46;border-color:var(--green);animation:bounce .4s;}
+.quiz-opt.wrong{background:#7F1D1D;border-color:var(--red);}
+.quiz-opt.disabled{cursor:not-allowed;opacity:.7;}
+@keyframes bounce{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+/* FEEDBACK */
+.feedback{border-radius:12px;padding:12px 16px;margin-top:10px;font-weight:700;font-size:.95rem;display:none;}
+.feedback.show{display:block;}
+.feedback.good{background:#064E3B;border:1px solid var(--green);color:#6EE7B7;}
+.feedback.bad{background:#7F1D1D;border:1px solid var(--red);color:#FCA5A5;}
+/* NEXT BTN */
+.next-btn{background:linear-gradient(135deg,var(--purple),var(--pink));border:none;color:#fff;padding:12px 30px;border-radius:12px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;margin-top:14px;display:none;transition:.2s;}
+.next-btn:hover{transform:scale(1.05);}
+.next-btn.show{display:inline-block;}
+/* FLASHCARD */
+.flashcard-wrap{perspective:1000px;}
+.flashcard{width:100%;max-width:400px;height:200px;margin:0 auto 20px;cursor:pointer;position:relative;transform-style:preserve-3d;transition:transform .6s;}
+.flashcard.flipped{transform:rotateY(180deg);}
+.fc-face{position:absolute;inset:0;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;padding:20px;}
+.fc-front{background:linear-gradient(135deg,var(--purple),var(--blue));}
+.fc-back{background:linear-gradient(135deg,var(--pink),var(--orange));transform:rotateY(180deg);}
+.fc-emoji{font-size:3rem;margin-bottom:8px;}
+.fc-word{font-family:'Fredoka One',cursive;font-size:2rem;}
+.fc-hint{font-size:.8rem;color:rgba(255,255,255,.7);}
+.fc-def{font-size:1rem;font-weight:700;text-align:center;}
+/* MATCHING */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.match-col{display:flex;flex-direction:column;gap:8px;}
+.match-item{background:var(--card2);border:2px solid var(--border);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700;text-align:center;transition:.2s;}
+.match-item:hover{border-color:var(--cyan);}
+.match-item.selected{border-color:var(--gold);background:rgba(255,215,0,.15);}
+.match-item.matched{border-color:var(--green);background:#064E3B;cursor:default;}
+.match-item.wrong-flash{border-color:var(--red);background:rgba(239,68,68,.2);animation:shake .3s;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);};}
+/* HANGMAN */
+.hangman-word{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:16px 0;}
+.hm-letter{width:36px;height:44px;border-bottom:3px solid var(--gold);display:flex;align-items:flex-end;justify-content:center;font-family:'Fredoka One',cursive;font-size:1.6rem;color:var(--gold);}
+.hm-keyboard{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;}
+.hm-key{width:36px;height:36px;background:var(--card2);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:.9rem;color:var(--text);transition:.2s;}
+.hm-key:hover:not(:disabled){background:var(--purple);}
+.hm-key:disabled{opacity:.3;cursor:not-allowed;}
+.hm-key.hit{background:#064E3B;border-color:var(--green);}
+.hm-key.miss{background:#7F1D1D;border-color:var(--red);}
+.hangman-svg{margin:0 auto;display:block;}
+/* DRAG DROP */
+.drag-bins{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;}
+.drag-bin{min-width:130px;flex:1;max-width:180px;border:2px dashed var(--border);border-radius:14px;padding:10px;min-height:120px;transition:.2s;}
+.drag-bin.over{border-color:var(--cyan);background:rgba(6,182,212,.1);}
+.drag-bin h5{font-size:.85rem;text-align:center;margin-bottom:8px;font-weight:800;}
+.drag-items{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;}
+.drag-item{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:grab;font-weight:700;font-size:.85rem;user-select:none;transition:.2s;}
+.drag-item:active{cursor:grabbing;transform:scale(1.08);}
+.drag-item.correct-placed{background:#064E3B;border-color:var(--green);}
+.drag-item.wrong-placed{background:#7F1D1D;border-color:var(--red);}
+/* FILL BLANK */
+.sentence{font-size:1.05rem;font-weight:600;line-height:2;margin-bottom:8px;}
+.blank-input{background:var(--card2);border:2px solid var(--border);color:var(--text);padding:4px 10px;border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;width:120px;text-align:center;transition:.2s;}
+.blank-input:focus{outline:none;border-color:var(--cyan);}
+.blank-input.correct{border-color:var(--green);background:#064E3B;}
+.blank-input.wrong{border-color:var(--red);background:#7F1D1D;}
+/* DIALOG */
+.dialog-box{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;}
+.dialog-speaker{font-size:.8rem;font-weight:800;color:var(--cyan);margin-bottom:4px;}
+.dialog-text{font-size:.95rem;line-height:1.5;}
+.dialog-choices{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+.dialog-choice{background:var(--card2);border:2px solid var(--border);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;font-size:.9rem;text-align:left;transition:.2s;}
+.dialog-choice:hover:not(.disabled){border-color:var(--purple);background:rgba(124,58,237,.2);}
+.dialog-choice.correct{border-color:var(--green);background:#064E3B;}
+.dialog-choice.wrong{border-color:var(--red);background:#7F1D1D;}
+/* MEMORY */
+.memory-grid{display:grid;gap:8px;justify-content:center;}
+.mem-card{aspect-ratio:1;background:var(--purple);border:2px solid var(--border);border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;transition:transform .3s;transform-style:preserve-3d;position:relative;}
+.mem-card.flipped,.mem-card.matched{transform:rotateY(180deg);}
+.mem-card .mem-back{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:10px;backface-visibility:hidden;transform:rotateY(180deg);background:var(--card2);font-size:.85rem;text-align:center;padding:4px;}
+.mem-card.matched .mem-back{background:#064E3B;border-color:var(--green);}
+/* SPIN WHEEL */
+.wheel-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;}
+canvas#wheel{border-radius:50%;border:4px solid var(--gold);}
+.spin-btn{background:linear-gradient(135deg,var(--gold),var(--orange));border:none;color:#000;padding:12px 28px;border-radius:12px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:900;font-size:1rem;transition:.2s;}
+.spin-btn:hover{transform:scale(1.08);}
+.spin-result{font-family:'Fredoka One',cursive;font-size:1.5rem;text-align:center;min-height:2rem;color:var(--gold);}
+/* WIN SCREEN */
+#win-screen{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+#win-screen.show{display:flex;}
+.win-box{background:linear-gradient(135deg,var(--card),var(--card2));border:3px solid var(--gold);border-radius:28px;padding:40px 30px;text-align:center;max-width:420px;width:90%;animation:popIn .6s cubic-bezier(.175,.885,.32,1.275);}
+@keyframes popIn{0%{transform:scale(0);opacity:0;}100%{transform:scale(1);opacity:1;}}
+.win-trophy{font-size:4rem;display:block;animation:spin 2s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.win-title{font-family:'Fredoka One',cursive;font-size:2.2rem;background:linear-gradient(135deg,var(--gold),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:10px 0;}
+.win-sub{color:#C4B5FD;font-size:1rem;margin-bottom:16px;}
+.win-coins{font-size:1.4rem;font-weight:900;color:var(--gold);}
+.win-btn{background:linear-gradient(135deg,var(--purple),var(--pink));border:none;color:#fff;padding:14px 32px;border-radius:14px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;margin-top:14px;transition:.2s;}
+.win-btn:hover{transform:scale(1.06);}
+/* STORY */
+.story-panel{background:linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:14px;}
+.story-scene{font-size:2.5rem;text-align:center;margin-bottom:8px;}
+.story-text{font-size:.95rem;line-height:1.7;margin-bottom:14px;}
+.story-text strong{color:var(--gold);}
+/* BADGES */
+.badges-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.badge{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:6px 10px;font-size:.8rem;font-weight:700;display:flex;align-items:center;gap:4px;}
+.badge.earned{border-color:var(--gold);color:var(--gold);}
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;z-index:300;background:var(--green);color:#fff;padding:10px 18px;border-radius:12px;font-weight:800;font-size:.95rem;transform:translateX(120%);transition:.4s;pointer-events:none;}
+#toast.show{transform:translateX(0);}
+/* COIN ANIM */
+.coin-float{position:fixed;pointer-events:none;font-size:1.5rem;animation:floatUp 1s ease forwards;z-index:400;}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-80px);}}
+/* UTILS */
+.flex-center{display:flex;align-items:center;justify-content:center;}
+.mt-8{margin-top:8px;}
+.btn-primary{background:linear-gradient(135deg,var(--purple),var(--pink));border:none;color:#fff;padding:12px 24px;border-radius:12px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:.95rem;transition:.2s;}
+.btn-primary:hover{transform:scale(1.05);}
+.btn-secondary{background:var(--card2);border:2px solid var(--border);color:var(--text);padding:10px 20px;border-radius:12px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;font-size:.9rem;transition:.2s;}
+.btn-secondary:hover{border-color:var(--cyan);}
+.tts-btn{background:rgba(6,182,212,.2);border:1px solid var(--cyan);color:var(--cyan);padding:4px 10px;border-radius:8px;cursor:pointer;font-size:.8rem;font-weight:700;transition:.2s;margin-left:6px;}
+.tts-btn:hover{background:rgba(6,182,212,.4);}
+.section-intro{background:linear-gradient(135deg,rgba(124,58,237,.3),rgba(236,72,153,.2));border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:16px;font-size:.95rem;line-height:1.6;}
+.section-intro .rule{background:var(--card2);border-left:3px solid var(--cyan);padding:8px 12px;border-radius:0 8px 8px 0;margin:8px 0;font-weight:700;}
+/* Responsive */
+@media(max-width:600px){.quiz-opts{grid-template-columns:1fr;}.match-grid{grid-template-columns:1fr 1fr;}.zones-grid{grid-template-columns:1fr 1fr;}.drag-bins{flex-direction:column;align-items:center;}.drag-bin{max-width:100%;width:100%;}canvas#wheel{width:240px !important;height:240px !important;}}
+</style>
+</head>
+<body>
+
+<!-- HUD -->
+<div id="hud">
+  <span class="logo">🛍️ ShopQuest</span>
+  <div id="coin-display">🪙 <span id="coin-count">0</span></div>
+  <div id="xp-bar-wrap">
+    <div id="xp-label">XP: <span id="xp-val">0</span>/500</div>
+    <div id="xp-bar"><div id="xp-fill"></div></div>
+  </div>
+  <div id="lives">
+    <span id="h1">❤️</span><span id="h2">❤️</span><span id="h3">❤️</span>
+  </div>
+  <span id="section-label">🏠 Home</span>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- WIN SCREEN -->
+<div id="win-screen">
+  <div class="win-box">
+    <span class="win-trophy">🏆</span>
+    <div class="win-title" id="win-title">Congratulations!</div>
+    <div class="win-sub" id="win-sub">You completed the challenge!</div>
+    <div class="win-coins" id="win-coins">+50 🪙</div>
+    <div class="badges-row" id="win-badges" style="justify-content:center;margin-top:12px;"></div>
+    <button class="win-btn" onclick="closeWin()">Keep Shopping! 🛍️</button>
+  </div>
+</div>
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="home">
+  <div class="hero-title">🛍️ ShopQuest</div>
+  <div class="hero-sub">Learn English through Shopping Adventures! Level A2 · Ages 11-12</div>
+  <div class="zones-grid">
+    <div class="zone-card" onclick="openZone('story')">
+      <span class="icon">🏬</span>
+      <h3>Mall Story</h3>
+      <p>Interactive adventure at the mall</p>
+      <div class="stars" id="stars-story">⭐⭐⭐</div>
+    </div>
+    <div class="zone-card" onclick="openZone('vocab')">
+      <span class="icon">📚</span>
+      <h3>Vocab Zone</h3>
+      <p>Flashcards + quiz + hangman</p>
+      <div class="stars" id="stars-vocab">⭐⭐⭐</div>
+    </div>
+    <div class="zone-card" onclick="openZone('restaurant')">
+      <span class="icon">🍔</span>
+      <h3>Restaurant</h3>
+      <p>Order food & practice dialogs</p>
+      <div class="stars" id="stars-restaurant">⭐⭐⭐</div>
+    </div>
+    <div class="zone-card" onclick="openZone('bank')">
+      <span class="icon">🏦</span>
+      <h3>Bank Sim</h3>
+      <p>Money, loans & banking vocab</p>
+      <div class="stars" id="stars-bank">⭐⭐⭐</div>
+    </div>
+    <div class="zone-card" onclick="openZone('supermarket')">
+      <span class="icon">🛒</span>
+      <h3>Supermarket</h3>
+      <p>Shopping, clothes & possessives</p>
+      <div class="stars" id="stars-supermarket">⭐⭐⭐</div>
+    </div>
+    <div class="zone-card" onclick="openZone('recycle')">
+      <span class="icon">♻️</span>
+      <h3>Recycle!</h3>
+      <p>Sort materials & save the planet</p>
+      <div class="stars" id="stars-recycle">⭐⭐⭐</div>
+    </div>
+    <div class="zone-card" onclick="openZone('memory')">
+      <span class="icon">🧠</span>
+      <h3>Memory Game</h3>
+      <p>Match words and pictures</p>
+      <div class="stars" id="stars-memory">⭐⭐⭐</div>
+    </div>
+    <div class="zone-card" onclick="openZone('wheel')">
+      <span class="icon">🎡</span>
+      <h3>Spin & Win</h3>
+      <p>Spin the wheel challenge!</p>
+      <div class="stars" id="stars-wheel">⭐⭐⭐</div>
+    </div>
+  </div>
+  <div style="text-align:center;padding-bottom:30px;">
+    <div style="font-size:.85rem;color:#7C6CAF;">Earn 🪙 coins • Level up • Collect badges • Become a Shopping Master!</div>
+    <div class="badges-row" style="justify-content:center;margin-top:10px;" id="earned-badges"></div>
+  </div>
+</div>
+
+<!-- ACTIVITY SCREEN -->
+<div class="screen" id="activity-screen">
+  <div class="act-container">
+    <div class="act-header">
+      <button class="back-btn" onclick="goHome()">← Home</button>
+      <div>
+        <div class="act-title" id="act-title">Zone</div>
+        <div class="act-subtitle" id="act-subtitle"></div>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      <div class="prog-text" id="prog-text">Step 0/0</div>
+    </div>
+    <div id="act-content"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let coins=0,xp=0,lives=3,currentZone='',currentStep=0,totalSteps=1;
+let zonesDone={},badges=[];
+const BADGE_DEFS={
+  mall_hero:{icon:'🏬',label:'Mall Hero'},
+  vocab_master:{icon:'📖',label:'Vocab Master'},
+  foodie:{icon:'🍔',label:'Foodie'},
+  banker:{icon:'💰',label:'Banker'},
+  shopper:{icon:'🛒',label:'Shopper Pro'},
+  eco_warrior:{icon:'♻️',label:'Eco Warrior'},
+  memory_champ:{icon:'🧠',label:'Memory Champ'},
+  lucky_spinner:{icon:'🎡',label:'Lucky Spinner'},
+  shopping_master:{icon:'🏆',label:'Shopping Master'},
+};
+
+function addCoins(n,x,y){
+  coins+=n;xp=Math.min(500,xp+n*2);
+  document.getElementById('coin-count').textContent=coins;
+  document.getElementById('xp-val').textContent=xp;
+  document.getElementById('xp-fill').style.width=(xp/500*100)+'%';
+  if(x&&y){
+    let el=document.createElement('div');
+    el.className='coin-float';el.textContent='+'+n+'🪙';
+    el.style.left=x+'px';el.style.top=y+'px';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),1000);
+  }
+}
+function loseLife(){
+  if(lives>0){lives--;document.getElementById('h'+lives+1).textContent='🖤';}
+  if(lives===0)toast('No more lives! Keep trying 💪',false);
+}
+function toast(msg,good=true){
+  let t=document.getElementById('toast');
+  t.textContent=msg;t.style.background=good?'var(--green)':'var(--red)';
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);
+}
+function earnBadge(key){
+  if(badges.includes(key))return;
+  badges.push(key);
+  let d=BADGE_DEFS[key];
+  toast('Badge earned: '+d.icon+' '+d.label+'!',true);
+  renderBadges();
+  if(badges.length>=8)earnBadge('shopping_master');
+}
+function renderBadges(){
+  let el=document.getElementById('earned-badges');
+  el.innerHTML=badges.map(b=>`<div class="badge earned">${BADGE_DEFS[b].icon} ${BADGE_DEFS[b].label}</div>`).join('');
+}
+function setProgress(step,total){
+  currentStep=step;totalSteps=total;
+  let p=total>0?Math.round(step/total*100):0;
+  document.getElementById('prog-fill').style.width=p+'%';
+  document.getElementById('prog-text').textContent='Step '+step+'/'+total;
+}
+function speak(text){
+  if('speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+    let u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US';u.rate=0.85;
+    window.speechSynthesis.speak(u);
+  }
+}
+function ttsBtn(text){
+  return `<button class="tts-btn" onclick="speak('${text.replace(/'/g,"\\'")}')">🔊</button>`;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goHome(){
+  document.getElementById('home').classList.add('active');
+  document.getElementById('activity-screen').classList.remove('active');
+  document.getElementById('section-label').textContent='🏠 Home';
+}
+function openZone(zone){
+  currentZone=zone;currentStep=0;
+  document.getElementById('home').classList.remove('active');
+  document.getElementById('activity-screen').classList.add('active');
+  document.getElementById('section-label').textContent=zoneMeta[zone]?.icon+' '+zoneMeta[zone]?.name;
+  document.getElementById('act-title').textContent=zoneMeta[zone]?.name;
+  document.getElementById('act-subtitle').textContent=zoneMeta[zone]?.sub;
+  setProgress(0,zoneMeta[zone]?.steps||1);
+  ZONES[zone]();
+}
+
+const zoneMeta={
+  story:{icon:'🏬',name:'Mall Story',sub:'Interactive adventure! Make choices.',steps:5},
+  vocab:{icon:'📚',name:'Vocab Zone',sub:'Flashcards, Quiz & Hangman',steps:3},
+  restaurant:{icon:'🍔',name:'Restaurant',sub:'Order food & complete dialogs',steps:3},
+  bank:{icon:'🏦',name:'Bank Sim',sub:'Money & banking vocabulary',steps:3},
+  supermarket:{icon:'🛒',name:'Supermarket',sub:'Shopping & possessives practice',steps:4},
+  recycle:{icon:'♻️',name:'Recycle Zone',sub:'Sort materials & save the planet',steps:2},
+  memory:{icon:'🧠',name:'Memory Game',sub:'Match all pairs to win!',steps:1},
+  wheel:{icon:'🎡',name:'Spin & Win',sub:'Spin the wheel for challenges!',steps:1},
+};
+
+// ============================================================
+// UTILITY BUILDERS
+// ============================================================
+function makeQuiz(question,opts,correct,onNext){
+  let html=`<div class="card">
+    <div class="quiz-q">${question} ${ttsBtn(question)}</div>
+    <div class="quiz-opts">`;
+  opts.forEach(o=>{
+    html+=`<button class="quiz-opt" onclick="handleQuiz(this,'${o}','${correct}')">${o}</button>`;
+  });
+  html+=`</div>
+    <div class="feedback" id="quiz-fb"></div>
+    <button class="next-btn" id="quiz-next" onclick="${onNext}">Next ➡️</button>
+  </div>`;
+  return html;
+}
+function handleQuiz(btn,chosen,correct){
+  let opts=document.querySelectorAll('.quiz-opt');
+  opts.forEach(b=>{b.classList.add('disabled');b.disabled=true;});
+  let fb=document.getElementById('quiz-fb');
+  if(chosen===correct){
+    btn.classList.add('correct');
+    fb.textContent='✅ Correct! Well done! 🎉';fb.className='feedback show good';
+    addCoins(10,btn.getBoundingClientRect().left,btn.getBoundingClientRect().top);
+    toast('Correct! +10 🪙',true);
+  }else{
+    btn.classList.add('wrong');
+    opts.forEach(b=>{if(b.textContent===correct)b.classList.add('correct');});
+    fb.textContent='❌ Not quite! The answer is: '+correct;fb.className='feedback show bad';
+    loseLife();
+  }
+  document.getElementById('quiz-next').classList.add('show');
+}
+
+function makeFillBlank(sentence,answer,hint,onNext){
+  return `<div class="card">
+    <p style="color:#A78BFA;font-size:.85rem;margin-bottom:8px;">Fill in the blank:</p>
+    <div class="sentence">${sentence}</div>
+    <p style="color:#aaa;font-size:.8rem;">Hint: ${hint}</p>
+    <div class="feedback" id="fill-fb"></div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-primary" onclick="checkFill('${answer}')">Check ✔️</button>
+      <button class="next-btn show" id="fill-next" onclick="${onNext}" style="display:none;">Next ➡️</button>
+    </div>
+  </div>`;
+}
+function checkFill(answer){
+  let inputs=document.querySelectorAll('.blank-input');
+  let allCorrect=true;
+  inputs.forEach(inp=>{
+    let val=inp.value.trim().toLowerCase();
+    let ans=answer.toLowerCase();
+    if(val===ans){inp.classList.add('correct');inp.classList.remove('wrong');}
+    else{inp.classList.add('wrong');inp.classList.remove('correct');allCorrect=false;}
+  });
+  let fb=document.getElementById('fill-fb');
+  if(allCorrect){
+    fb.textContent='✅ Perfect! Great job! 🌟';fb.className='feedback show good';
+    addCoins(15);toast('Correct! +15 🪙',true);
+    let nx=document.getElementById('fill-next');if(nx)nx.style.display='inline-block';
+  }else{
+    fb.textContent='❌ Check your answer! Correct: '+answer;fb.className='feedback show bad';
+  }
+}
+
+// ============================================================
+// ZONES
+// ============================================================
+const ZONES={
+
+// ---- STORY ----
+story:function(){
+  let steps=[
+    ()=>{
+      setProgress(1,5);
+      let html=`
+      <div class="section-intro">
+        <strong>📖 Grammar Tip:</strong> Use <b>Possessive Adjectives</b> to show who owns something!<br>
+        <div class="rule">my / your / his / her / our / their</div>
+        Example: <em>"This is <strong>my</strong> wallet."</em> | <em>"That is <strong>her</strong> jacket."</em>
+      </div>
+      <div class="story-panel">
+        <div class="story-scene">🏬</div>
+        <div class="story-text">
+          <strong>Scene 1 – Arriving at the Mall</strong><br>
+          Emma and her friend Lucas arrive at the <strong>mall</strong>. Emma opens <strong>her</strong> <strong>wallet</strong> 👜 and counts <strong>her</strong> <strong>coins</strong> and <strong>bills</strong>.<br><br>
+          Emma: "I have $25 in <strong>my</strong> wallet. That's enough for a new <strong>hoodie</strong>!"<br>
+          Lucas: "I forgot <strong>my</strong> <strong>credit card</strong>! 😱 Can I borrow some <strong>cash</strong>?"
+        </div>
+        ${makeQuiz(
+          "Emma has $25 in ___ wallet.",
+          ['his','her','their','my'],
+          'her',
+          'storyStep(2)'
+        )}
+      </div>`;
+      document.getElementById('act-content').innerHTML=html;
+    },
+    ()=>{
+      setProgress(2,5);
+      document.getElementById('act-content').innerHTML=`
+      <div class="story-panel">
+        <div class="story-scene">👗</div>
+        <div class="story-text">
+          <strong>Scene 2 – The Clothes Store</strong><br>
+          They enter a clothes store. Emma sees beautiful <strong>clothes</strong> on the rack:<br>
+          a purple <strong>skirt</strong> 👗, blue <strong>jeans</strong> 👖, a yellow <strong>hoodie</strong>, red <strong>sneakers</strong> 👟, and a green <strong>jacket</strong>.<br><br>
+          <strong>Cashier</strong>: "Hello! Can I help you?" ${ttsBtn("Hello! Can I help you?")}<br>
+          Emma: "Yes please! How much is that <strong>jacket</strong>?"<br>
+          Cashier: "It's $18. Would you like to pay with <strong>cash</strong> or <strong>credit card</strong>?"
+        </div>
+        ${makeQuiz(
+          "The person who works at the store and takes your payment is called a ___.",
+          ['customer','cashier','manager','banker'],
+          'cashier',
+          'storyStep(3)'
+        )}
+      </div>`;
+    },
+    ()=>{
+      setProgress(3,5);
+      document.getElementById('act-content').innerHTML=`
+      <div class="story-panel">
+        <div class="story-scene">🪙</div>
+        <div class="story-text">
+          <strong>Scene 3 – Possessive Pronouns!</strong><br>
+          Lucas finds a great hoodie too. But whose clothes are whose?
+        </div>
+        <div class="section-intro">
+          <strong>📖 Grammar Tip:</strong> <b>Possessive Pronouns</b> replace the noun!<br>
+          <div class="rule">mine / yours / his / hers / ours / theirs</div>
+          ❌ "This is my bag." → ✅ "This bag is <strong>mine</strong>."<br>
+          ❌ "That is her jacket." → ✅ "That jacket is <strong>hers</strong>."
+        </div>
+        ${makeQuiz(
+          '"The red jacket belongs to Emma." → "The red jacket is ___."',
+          ['her','mine','hers','his'],
+          'hers',
+          'storyStep(4)'
+        )}
+      </div>`;
+    },
+    ()=>{
+      setProgress(4,5);
+      document.getElementById('act-content').innerHTML=`
+      <div class="story-panel">
+        <div class="story-scene">🧾</div>
+        <div class="story-text">
+          <strong>Scene 4 – Getting the Receipt</strong><br>
+          Emma pays for her jacket with <strong>cash</strong>. The <strong>cashier</strong> gives her a <strong>receipt</strong> 🧾.<br><br>
+          Emma: "Can I have a <strong>receipt</strong> please?"<br>
+          Cashier: "Of course! Here you go. Thank you for shopping with us!" ${ttsBtn("Of course! Here you go. Thank you for shopping with us!")}
+        </div>
+        ${makeFillBlank(
+          `The cashier gives Emma a <input class="blank-input" id="fb1" placeholder="???"> after she pays.`,
+          'receipt',
+          'A paper that shows what you bought and paid.',
+          'storyStep(5)'
+        )}
+      </div>`;
+    },
+    ()=>{
+      setProgress(5,5);
+      earnBadge('mall_hero');
+      showWin('Mall Story Complete! 🏬','You are a Mall Hero!',50,'mall_hero');
+    }
+  ];
+  window.storyStep=function(n){
+    if(n<=steps.length)steps[n-1]();
+    else showWin('Mall Story Complete!','You are a Mall Hero!',50,'mall_hero');
+  };
+  steps[0]();
+},
+
+// ---- VOCAB ----
+vocab:function(){
+  window._vFc=0;
+  window._vQIdx=0;
+  window._vCards=[
+    {emoji:'💵',word:'cash',def:'Physical money: bills and coins'},
+    {emoji:'👜',word:'wallet',def:'A small bag to carry money and cards'},
+    {emoji:'💳',word:'credit card',def:'A card you use to pay instead of cash'},
+    {emoji:'🧾',word:'receipt',def:'A paper showing what you bought and paid'},
+    {emoji:'🏬',word:'mall',def:'A large building with many shops'},
+    {emoji:'🛒',word:'supermarket',def:'A big store that sells food and other items'},
+    {emoji:'🏦',word:'bank',def:'A place to save and borrow money'},
+    {emoji:'👗',word:'skirt',def:'A piece of clothing worn around the waist'},
+    {emoji:'👟',word:'sneakers',def:'Comfortable sports shoes'},
+    {emoji:'🧥',word:'jacket',def:'An outer garment worn on the upper body'},
+  ];
+  window._vQuiz=[
+    {q:'What do you call the paper you get after paying at a store?',opts:['loan','receipt','wallet','bill'],ans:'receipt'},
+    {q:'Which word means PHYSICAL money (not card)?',opts:['loan','credit','cash','bank'],ans:'cash'},
+    {q:'Where do people keep their money and cards?',opts:['receipt','wallet','cashier','mall'],ans:'wallet'},
+    {q:'What do you call a person who shops at a store?',opts:['cashier','customer','banker','manager'],ans:'customer'},
+  ];
+
+  window.showFlash=function(){
+    setProgress(1,3);
+    var fc=window._vFc;
+    var cards=window._vCards;
+    var c=cards[fc];
+    var prevBtn='<button class="btn-secondary"'+(fc===0?' disabled':'')+' onclick="if(window._vFc>0){window._vFc--;window.showFlash();}">← Prev</button>';
+    var nextLabel=fc<cards.length-1?'Next ➡️':'Start Quiz! 🎯';
+    var nextBtn='<button class="btn-primary" onclick="if(window._vFc<window._vCards.length-1){window._vFc++;window.showFlash();}else{window.showVocabQuiz();}">'+nextLabel+'</button>';
+    document.getElementById('act-content').innerHTML=
+      '<div class="card">'+
+        '<h4>📚 Flashcards ('+(fc+1)+'/'+cards.length+') '+ttsBtn(c.word+'. '+c.def)+'</h4>'+
+        '<div class="flashcard-wrap">'+
+          '<div class="flashcard" id="fccard" onclick="document.getElementById(\'fccard\').classList.toggle(\'flipped\')">'+
+            '<div class="fc-face fc-front">'+
+              '<div class="fc-emoji">'+c.emoji+'</div>'+
+              '<div class="fc-word">'+c.word+'</div>'+
+              '<div class="fc-hint">Tap to flip! 👆</div>'+
+            '</div>'+
+            '<div class="fc-face fc-back">'+
+              '<div class="fc-emoji">'+c.emoji+'</div>'+
+              '<div class="fc-def">'+c.def+'</div>'+
+            '</div>'+
+          '</div>'+
+        '</div>'+
+        '<div style="display:flex;gap:8px;justify-content:center;margin-top:10px;">'+prevBtn+nextBtn+'</div>'+
+      '</div>';
+  };
+
+  window.showVocabQuiz=function(){
+    setProgress(2,3);
+    var qIdx=window._vQIdx;
+    var quizQ=window._vQuiz;
+    if(qIdx>=quizQ.length){window.showHangman();return;}
+    var q=quizQ[qIdx];
+    document.getElementById('act-content').innerHTML=
+      '<div class="card"><h4>🎯 Vocab Quiz ('+(qIdx+1)+'/'+quizQ.length+')</h4>'+
+      makeQuiz(q.q,q.opts,q.ans,'window._vQIdx++;window.showVocabQuiz()')+'</div>';
+  };
+
+  window.showHangman=function(){
+    setProgress(3,3);
+    var words=[
+      {word:'WALLET',hint:'You keep your cash and cards here'},
+      {word:'RECEIPT',hint:'A paper showing what you paid for'},
+      {word:'CASHIER',hint:'The person who takes your payment at a store'},
+      {word:'SNEAKERS',hint:'Cool sporty shoes'},
+    ];
+    var wObj=words[Math.floor(Math.random()*words.length)];
+    var word=wObj.word,guessed=[],wrong=0,max=6;
+    function renderHM(){
+      var display=word.split('').map(function(ch){return guessed.includes(ch)?ch:'_';}).join('');
+      var won=display.indexOf('_')===-1;
+      var lost=wrong>=max;
+      var svgLines=[
+        '<line x1="10" y1="125" x2="110" y2="125" stroke="#7C3AED" stroke-width="3"/>',
+        '<line x1="30" y1="125" x2="30" y2="10" stroke="#7C3AED" stroke-width="3"/>',
+        '<line x1="30" y1="10" x2="75" y2="10" stroke="#7C3AED" stroke-width="3"/>',
+        '<line x1="75" y1="10" x2="75" y2="25" stroke="#7C3AED" stroke-width="3"/>',
+      ];
+      if(wrong>0)svgLines.push('<circle cx="75" cy="35" r="10" stroke="#EF4444" stroke-width="2" fill="none"/>');
+      if(wrong>1)svgLines.push('<line x1="75" y1="45" x2="75" y2="80" stroke="#EF4444" stroke-width="2"/>');
+      if(wrong>2)svgLines.push('<line x1="75" y1="55" x2="55" y2="70" stroke="#EF4444" stroke-width="2"/>');
+      if(wrong>3)svgLines.push('<line x1="75" y1="55" x2="95" y2="70" stroke="#EF4444" stroke-width="2"/>');
+      if(wrong>4)svgLines.push('<line x1="75" y1="80" x2="55" y2="100" stroke="#EF4444" stroke-width="2"/>');
+      if(wrong>5)svgLines.push('<line x1="75" y1="80" x2="95" y2="100" stroke="#EF4444" stroke-width="2"/>');
+      var letters=display.split('').map(function(ch){return '<div class="hm-letter">'+ch+'</div>';}).join('');
+      var keys='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function(ch){
+        var cls='hm-key'+(guessed.includes(ch)?(word.includes(ch)?' hit':' miss'):'');
+        var dis=(guessed.includes(ch)||won||lost)?'disabled':'';
+        return '<button class="'+cls+'" '+dis+' onclick="window.guessLetter(\''+ch+'\')">'+ch+'</button>';
+      }).join('');
+      var extra='';
+      if(won)extra='<div class="feedback show good">🎉 Excellent! The word is <strong>'+word+'</strong>!</div>';
+      if(lost)extra='<div class="feedback show bad">💔 The word was: <strong>'+word+'</strong>. Try again!</div>';
+      var nextWordBtn=won||lost?'<button class="btn-primary" onclick="window.showHangman()" style="margin-top:10px;">Next Word ➡️</button>':'';
+      document.getElementById('act-content').innerHTML=
+        '<div class="card">'+
+          '<h4>💀 Hangman!</h4>'+
+          '<p style="color:#A78BFA;font-size:.85rem;margin-bottom:8px;">Hint: '+wObj.hint+' '+ttsBtn(wObj.hint)+'</p>'+
+          '<svg class="hangman-svg" width="120" height="130" viewBox="0 0 120 130">'+svgLines.join('')+'</svg>'+
+          '<div class="hangman-word">'+letters+'</div>'+
+          '<p style="text-align:center;color:'+(wrong>3?'var(--red)':'#aaa')+';font-size:.85rem;">Wrong: '+wrong+'/'+max+'</p>'+
+          extra+nextWordBtn+
+          '<div class="hm-keyboard">'+keys+'</div>'+
+          '<div style="margin-top:14px;"><button class="next-btn show" onclick="earnBadge(\'vocab_master\');showWin(\'Vocab Zone Complete!\',\'You are a Vocabulary Master!\',40,\'vocab_master\')">🏆 Finish Zone</button></div>'+
+        '</div>';
+    }
+    window.guessLetter=function(ch){
+      if(guessed.includes(ch))return;
+      guessed.push(ch);
+      if(!word.includes(ch))wrong++;
+      renderHM();
+    };
+    renderHM();
+  };
+
+  window.showFlash();
+},
+
+// ---- RESTAURANT ----
+restaurant:function(){
+  let step=0;
+  function s0(){
+    setProgress(1,3);
+    document.getElementById('act-content').innerHTML=`
+    <div class="section-intro">
+      <strong>🍔 Welcome to Burger Palace!</strong><br>
+      Practice ordering food and talking about money in English.
+      <div class="rule">Customer: "I would like..." | "How much is..."</div>
+      <div class="rule">Waiter: "Here is your..." | "The total is..."</div>
+    </div>
+    <div class="card">
+      <h4>🎭 Dialog: Ordering Food</h4>
+      <div class="dialog-box">
+        <div class="dialog-speaker">Waiter 🧑‍🍳</div>
+        <div class="dialog-text">Good afternoon! Welcome to Burger Palace. What would you like to order? ${ttsBtn("Good afternoon! Welcome to Burger Palace. What would you like to order?")}</div>
+      </div>
+      <div class="dialog-box">
+        <div class="dialog-speaker">You 😊</div>
+        <div class="dialog-text">Choose your response:</div>
+        <div class="dialog-choices">
+          <button class="dialog-choice" onclick="restChoice(this,'b')">A) I want a pizza and water please.</button>
+          <button class="dialog-choice" onclick="restChoice(this,'a')">B) I would like a burger and fries please!</button>
+          <button class="dialog-choice" onclick="restChoice(this,'b')">C) Give me food now!</button>
+        </div>
+      </div>
+      <div class="feedback" id="rest-fb"></div>
+      <button class="next-btn" id="rest-next" onclick="restS1()">Next ➡️</button>
+    </div>`;
+    window.restChoice=function(btn,v){
+      document.querySelectorAll('.dialog-choice').forEach(b=>{b.classList.add('disabled');b.disabled=true;});
+      let fb=document.getElementById('rest-fb');
+      if(v==='a'){
+        btn.classList.add('correct');
+        fb.textContent='✅ Perfect! Very polite and correct English!';fb.className='feedback show good';
+        addCoins(15);toast('+15 🪙 Polite order!',true);
+      }else{
+        btn.classList.add('wrong');
+        fb.textContent='❌ Try to be polite! Use "I would like..."';fb.className='feedback show bad';
+      }
+      document.getElementById('rest-next').classList.add('show');
+    };
+  }
+  function s1(){
+    setProgress(2,3);
+    document.getElementById('act-content').innerHTML=`
+    <div class="card">
+      <h4>🧾 Paying the Bill</h4>
+      <div class="dialog-box">
+        <div class="dialog-speaker">Waiter 🧑‍🍳</div>
+        <div class="dialog-text">Here is your food! 🍔🍟 The total is $12.50. How would you like to pay? ${ttsBtn("The total is twelve dollars fifty cents. How would you like to pay?")}</div>
+      </div>
+      <div style="margin:12px 0;">
+        ${makeQuiz(
+          "You want to pay without using a card. You pay with ___.",
+          ['a loan','cash','receipt','coins only'],
+          'cash',
+          'restS2()'
+        )}
+      </div>
+    </div>`;
+  }
+  function s2(){
+    setProgress(3,3);
+    document.getElementById('act-content').innerHTML=`
+    <div class="card">
+      <h4>📝 Fill the Dialog!</h4>
+      <p style="color:#A78BFA;font-size:.85rem;margin-bottom:10px;">Complete the conversation with the correct word:</p>
+      <div class="dialog-box">
+        <div class="dialog-speaker">Waiter</div>
+        <div class="dialog-text">Here is your <input class="blank-input" id="rb1" placeholder="???"> ${ttsBtn("Here is your receipt. Thank you and come again!")} Thank you and come again!</div>
+      </div>
+      <div class="dialog-box">
+        <div class="dialog-speaker">Customer</div>
+        <div class="dialog-text">Thank you! This restaurant is great. I am a happy <input class="blank-input" id="rb2" placeholder="???">!</div>
+      </div>
+      <div class="feedback" id="rest-fb2"></div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="checkRest2()">Check ✔️</button>
+        <button class="next-btn show" id="rest-fin" style="display:none;" onclick="earnBadge('foodie');showWin('Restaurant Complete! 🍔','You are a Foodie Pro!',45,'foodie')">Finish! 🏆</button>
+      </div>
+    </div>`;
+    window.checkRest2=function(){
+      let a=document.getElementById('rb1').value.trim().toLowerCase();
+      let b=document.getElementById('rb2').value.trim().toLowerCase();
+      let fb=document.getElementById('rest-fb2');
+      if(a==='receipt'&&b==='customer'){
+        document.getElementById('rb1').classList.add('correct');
+        document.getElementById('rb2').classList.add('correct');
+        fb.textContent='✅ Perfect! Both answers correct! 🌟';fb.className='feedback show good';
+        addCoins(20);toast('+20 🪙 Amazing!',true);
+        document.getElementById('rest-fin').style.display='inline-block';
+      }else{
+        fb.textContent='❌ Hints: Word 1 = paper you get after paying | Word 2 = person who shops';
+        fb.className='feedback show bad';
+        if(a==='receipt')document.getElementById('rb1').classList.add('correct');
+        else document.getElementById('rb1').classList.add('wrong');
+        if(b==='customer')document.getElementById('rb2').classList.add('correct');
+        else document.getElementById('rb2').classList.add('wrong');
+      }
+    };
+  }
+  window.restS1=s1;window.restS2=s2;
+  s0();
+},
+
+// ---- BANK ----
+bank:function(){
+  let step=0;
+  function b0(){
+    setProgress(1,3);
+    document.getElementById('act-content').innerHTML=`
+    <div class="section-intro">
+      <strong>🏦 Welcome to ShopQuest Bank!</strong>
+      <div class="rule">💵 cash • 🪙 coins • 💴 bills • 💳 credit card • 🏦 loan</div>
+      A <strong>loan</strong> is money you borrow from a bank. You must pay it back!
+    </div>
+    <div class="card">
+      <h4>🔊 Vocabulary Match</h4>
+      <p style="font-size:.85rem;color:#A78BFA;margin-bottom:10px;">Click a word then click its meaning!</p>
+      <div class="match-grid">
+        <div class="match-col" id="match-left"></div>
+        <div class="match-col" id="match-right"></div>
+      </div>
+      <div class="feedback" id="match-fb"></div>
+      <button class="next-btn" id="match-next" onclick="bankS1()">Next ➡️</button>
+    </div>`;
+    const pairs=[
+      ['bills','Paper money 💵'],
+      ['coins','Metal money 🪙'],
+      ['loan','Money you borrow from a bank'],
+      ['wallet','Where you keep your money 👜'],
+    ];
+    let selected=null,matched=0;
+    let shuffledR=[...pairs.map(p=>p[1])].sort(()=>Math.random()-.5);
+    document.getElementById('match-left').innerHTML=pairs.map((p,i)=>`<div class="match-item" id="ml${i}" onclick="selectMatch('left',${i},'${p[0]}')">${p[0]} ${ttsBtn(p[0])}</div>`).join('');
+    document.getElementById('match-right').innerHTML=shuffledR.map((r,i)=>`<div class="match-item" id="mr${i}" onclick="selectMatch('right',${i},'${r}')">${r}</div>`).join('');
+    window.selectMatch=function(side,idx,val){
+      let el=document.getElementById((side==='left'?'ml':'mr')+idx);
+      if(el.classList.contains('matched'))return;
+      if(!selected){selected={side,idx,val,el};el.classList.add('selected');}
+      else{
+        if(selected.side===side){selected.el.classList.remove('selected');selected={side,idx,val,el};el.classList.add('selected');return;}
+        let leftVal=side==='right'?selected.val:val;
+        let rightVal=side==='right'?val:selected.val;
+        let pair=pairs.find(p=>p[0]===leftVal);
+        if(pair&&pair[1]===rightVal){
+          selected.el.classList.remove('selected');selected.el.classList.add('matched');
+          el.classList.add('matched');
+          matched++;addCoins(10);toast('+10 🪙 Match!',true);
+          if(matched===pairs.length){
+            document.getElementById('match-fb').textContent='🎉 All matched! Great job!';
+            document.getElementById('match-fb').className='feedback show good';
+            document.getElementById('match-next').classList.add('show');
+          }
+        }else{
+          selected.el.classList.remove('selected');selected.el.classList.add('wrong-flash');
+          el.classList.add('wrong-flash');
+          setTimeout(()=>{selected.el.classList.remove('wrong-flash');el.classList.remove('wrong-flash');},400);
+        }
+        selected=null;
+      }
+    };
+  }
+  function b1(){
+    setProgress(2,3);
+    document.getElementById('act-content').innerHTML=`
+    <div class="card">
+      <h4>🏦 Bank Conversation</h4>
+      <div class="dialog-box">
+        <div class="dialog-speaker">Bank Teller 👩‍💼</div>
+        <div class="dialog-text">Good morning! How can I help you today? ${ttsBtn("Good morning! How can I help you today?")}</div>
+      </div>
+      <div class="dialog-box">
+        <div class="dialog-speaker">Customer</div>
+        <div class="dialog-text">Hi! I need to withdraw some money. I also want to ask about a <input class="blank-input" id="bank1" placeholder="???"> to buy a new computer.</div>
+      </div>
+      <div class="dialog-box">
+        <div class="dialog-speaker">Bank Teller 👩‍💼</div>
+        <div class="dialog-text">Of course! I can help you with that. ${ttsBtn("Of course! I can help you with that.")}</div>
+      </div>
+      <div class="feedback" id="bank-fb"></div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="checkBank1()">Check ✔️</button>
+        <button class="next-btn show" id="bank-next1" style="display:none;" onclick="bankS2()">Next ➡️</button>
+      </div>
+    </div>`;
+    window.checkBank1=function(){
+      let v=document.getElementById('bank1').value.trim().toLowerCase();
+      let fb=document.getElementById('bank-fb');
+      if(v==='loan'){
+        document.getElementById('bank1').classList.add('correct');
+        fb.textContent='✅ Correct! A loan is money you borrow from the bank.';fb.className='feedback show good';
+        addCoins(15);toast('+15 🪙',true);
+        document.getElementById('bank-next1').style.display='inline-block';
+      }else{
+        document.getElementById('bank1').classList.add('wrong');
+        fb.textContent='❌ Hint: Money you borrow from a bank is called a...';fb.className='feedback show bad';
+      }
+    };
+  }
+  function b2(){
+    setProgress(3,3);
+    document.getElementById('act-content').innerHTML=`
+    <div class="card">
+      ${makeQuiz(
+        'You borrow $500 from the bank. This money is called a ___.',
+        ['receipt','loan','cash','coin'],
+        'loan',
+        "earnBadge('banker');showWin('Bank Complete! 🏦','You are a Banker Pro!',50,'banker')"
+      )}
+    </div>`;
+  }
+  window.bankS1=b1;window.bankS2=b2;
+  b0();
+},
+
+// ---- SUPERMARKET ----
+supermarket:function(){
+  let step=0;
+  function sm0(){
+    setProgress(1,4);
+    document.getElementById('act-content').innerHTML=`
+    <div class="section-intro">
+      <strong>🛒 Welcome to Fresh Mart Supermarket!</strong><br>
+      Practice shopping vocabulary AND possessive adjectives/pronouns!
+      <div class="rule">my → mine | your → yours | his → his | her → hers | our → ours | their → theirs</div>
+    </div>
+    <div class="card">
+      <h4>👗 Clothes & Shopping Vocabulary</h4>
+      <p style="font-size:.85rem;color:#A78BFA;margin-bottom:10px;">Tap each item to hear it! 🔊</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">
+        ${[
+          ['👕','shirt'],['👟','sneakers'],['🧥','hoodie'],['👖','jeans'],
+          ['👗','skirt'],['🧣','jacket'],['🧢','cap'],['👠','boots'],
+        ].map(([e,w])=>`<div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 8px;text-align:center;cursor:pointer;" onclick="speak('${w}')">
+          <div style="font-size:2rem;">${e}</div>
+          <div style="font-weight:800;font-size:.9rem;">${w}</div>
+        </div>`).join('')}
+      </div>
+      <button class="btn-primary" style="margin-top:14px;" onclick="smS1()">Next: Grammar ➡️</button>
+    </div>`;
+  }
+  function sm1(){
+    setProgress(2,4);
+    document.getElementById('act-content').innerHTML=`
+    <div class="card">
+      <h4>📝 Possessive Adjectives vs Pronouns</h4>
+      ${makeQuiz(
+        '"Those sneakers belong to me." → "Those sneakers are ___."',
+        ['mine','my','hers','ours'],
+        'mine',
+        'smS2()'
+      )}
+    </div>`;
+  }
+  function sm2(){
+    setProgress(3,4);
+    document.getElementById('act-content').innerHTML=`
+    <div class="card">
+      ${makeQuiz(
+        '"The blue jeans are Ana\'s." → "The blue jeans are ___."',
+        ['hers','her','his','theirs'],
+        'hers',
+        'smS3()'
+      )}
+    </div>`;
+  }
+  function sm3(){
+    setProgress(4,4);
+    // Drag and drop
+    const items=[
+      {label:'👕 shirt',bin:'clothes'},
+      {label:'🥛 milk',bin:'food'},
+      {label:'👖 jeans',bin:'clothes'},
+      {label:'🍎 apple',bin:'food'},
+      {label:'🧥 hoodie',bin:'clothes'},
+      {label:'🧀 cheese',bin:'food'},
+    ];
+    let placed={};
+    document.getElementById('act-content').innerHTML=`
+    <div class="card">
+      <h4>🏪 Sort Items at the Supermarket!</h4>
+      <p style="font-size:.85rem;color:#A78BFA;margin-bottom:10px;">Drag each item to the correct section:</p>
+      <div class="drag-bins">
+        <div class="drag-bin" id="bin-clothes" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropItem(event,'clothes')">
+          <h5>👗 Clothes Section</h5>
+          <div id="placed-clothes" style="display:flex;flex-wrap:wrap;gap:4px;min-height:40px;"></div>
+        </div>
+        <div class="drag-bin" id="bin-food" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropItem(event,'food')">
+          <h5>🥗 Food Section</h5>
+          <div id="placed-food" style="display:flex;flex-wrap:wrap;gap:4px;min-height:40px;"></div>
+        </div>
+      </div>
+      <div class="drag-items" id="drag-pool">
+        ${items.map((it,i)=>`<div class="drag-item" draggable="true" id="di${i}" data-bin="${it.bin}" ondragstart="event.dataTransfer.setData('text',event.target.id)">${it.label}</div>`).join('')}
+      </div>
+      <div class="feedback" id="drag-fb"></div>
+      <button class="next-btn" id="drag-next" onclick="earnBadge('shopper');showWin('Supermarket Complete! 🛒','You are a Shopper Pro!',55,'shopper')">Finish! 🏆</button>
+    </div>`;
+    window.dropItem=function(e,binName){
+      let id=e.dataTransfer.getData('text');
+      let el=document.getElementById(id);
+      let bin=document.getElementById('bin-'+binName);
+      bin.classList.remove('over');
+      let correctBin=el.dataset.bin;
+      if(correctBin===binName){
+        el.classList.add('correct-placed');
+        document.getElementById('placed-'+binName).appendChild(el);
+        addCoins(8);toast('+8 🪙 Correct!',true);
+        let remaining=document.getElementById('drag-pool').children.length;
+        if(remaining===0||[...document.getElementById('drag-pool').children].every(c=>c.classList.contains('correct-placed'))){
+          document.getElementById('drag-fb').textContent='🎉 All items sorted correctly!';
+          document.getElementById('drag-fb').className='feedback show good';
+          document.getElementById('drag-next').classList.add('show');
+        }
+      }else{
+        el.classList.add('wrong-placed');
+        document.getElementById('drag-fb').textContent='❌ Wrong section! Try again.';
+        document.getElementById('drag-fb').className='feedback show bad';
+        setTimeout(()=>el.classList.remove('wrong-placed'),600);
+      }
+    };
+  }
+  window.smS1=sm1;window.smS2=sm2;window.smS3=sm3;
+  sm0();
+},
+
+// ---- RECYCLE ----
+recycle:function(){
+  setProgress(1,2);
+  const recycleItems=[
+    {emoji:'📰',label:'newspaper',bin:'paper'},
+    {emoji:'🍶',label:'glass bottle',bin:'glass'},
+    {emoji:'🥤',label:'plastic cup',bin:'plastic'},
+    {emoji:'🥫',label:'metal can',bin:'metal'},
+    {emoji:'📦',label:'cardboard',bin:'paper'},
+    {emoji:'🔩',label:'metal screw',bin:'metal'},
+    {emoji:'🧴',label:'plastic bottle',bin:'plastic'},
+    {emoji:'🪟',label:'window glass',bin:'glass'},
+  ];
+  let score=0;
+  document.getElementById('act-content').innerHTML=`
+  <div class="section-intro">
+    <strong>♻️ Save the Planet! Sort the Recycling!</strong><br>
+    Drag each item to the correct recycling bin.
+    <div class="rule">♻️ Recycling reduces waste and helps our environment!</div>
+  </div>
+  <div class="card">
+    <div class="drag-bins">
+      ${['paper','glass','plastic','metal'].map(b=>`
+      <div class="drag-bin" id="bin-${b}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropRecycle(event,'${b}')">
+        <h5>${{paper:'📄 Paper',glass:'🔵 Glass',plastic:'🟡 Plastic',metal:'⚙️ Metal'}[b]}</h5>
+        <div id="rplaced-${b}" style="display:flex;flex-wrap:wrap;gap:4px;min-height:40px;"></div>
+      </div>`).join('')}
+    </div>
+    <div class="drag-items" id="rpool">
+      ${recycleItems.map((it,i)=>`<div class="drag-item" draggable="true" id="ri${i}" data-bin="${it.bin}" ondragstart="event.dataTransfer.setData('text',event.target.id)">${it.emoji} ${it.label}</div>`).join('')}
+    </div>
+    <div class="feedback" id="rec-fb"></div>
+    <button class="next-btn" id="rec-next" onclick="recycleQuiz()">Next: Quiz ➡️</button>
+  </div>`;
+  window.dropRecycle=function(e,binName){
+    let id=e.dataTransfer.getData('text');
+    let el=document.getElementById(id);
+    document.getElementById('bin-'+binName).classList.remove('over');
+    if(el.dataset.bin===binName){
+      el.classList.add('correct-placed');
+      document.getElementById('rplaced-'+binName).appendChild(el);
+      score++;addCoins(8);toast('+8 🪙 Great recycling!',true);
+      let pool=document.getElementById('rpool');
+      if(pool.querySelectorAll('.drag-item:not(.correct-placed)').length===0){
+        document.getElementById('rec-fb').textContent='🌍 Amazing! You sorted all items correctly!';
+        document.getElementById('rec-fb').className='feedback show good';
+        document.getElementById('rec-next').classList.add('show');
+      }
+    }else{
+      el.classList.add('wrong-placed');
+      document.getElementById('rec-fb').textContent='❌ Wrong bin! Think again.';
+      document.getElementById('rec-fb').className='feedback show bad';
+      setTimeout(()=>el.classList.remove('wrong-placed'),600);
+    }
+  };
+  window.recycleQuiz=function(){
+    setProgress(2,2);
+    document.getElementById('act-content').innerHTML=`
+    <div class="card">
+      ${makeQuiz(
+        'What material are most plastic bottles made of?',
+        ['glass','paper','plastic','metal'],
+        'plastic',
+        "earnBadge('eco_warrior');showWin('Recycle Zone Complete! ♻️','You are an Eco Warrior!',60,'eco_warrior')"
+      )}
+    </div>`;
+  };
+},
+
+// ---- MEMORY ----
+memory:function(){
+  setProgress(1,1);
+  const pairs=[
+    {a:'💵 cash',b:'Physical money'},
+    {a:'🧾 receipt',b:'Payment paper'},
+    {a:'👜 wallet',b:'Carry your cards'},
+    {a:'🏦 bank',b:'Save your money'},
+    {a:'🛒 supermarket',b:'Buy groceries'},
+    {a:'👟 sneakers',b:'Sport shoes'},
+  ];
+  let cards=[],flipped=[],matched=0,lock=false;
+  pairs.forEach(p=>{cards.push({txt:p.a,pair:p.b,id:Math.random()});cards.push({txt:p.b,pair:p.a,id:Math.random()});});
+  cards.sort(()=>Math.random()-.5);
+  function render(){
+    let cols=window.innerWidth<500?3:4;
+    document.getElementById('act-content').innerHTML=`
+    <div class="card">
+      <h4>🧠 Memory Game – Match ${pairs.length} pairs!</h4>
+      <p style="font-size:.85rem;color:#A78BFA;margin-bottom:10px;">Matched: ${matched}/${pairs.length}</p>
+      <div class="memory-grid" style="grid-template-columns:repeat(${cols},1fr);max-width:400px;margin:0 auto;">
+        ${cards.map((c,i)=>`
+        <div class="mem-card ${c.flipped?'flipped':''} ${c.matched?'matched':''}" id="mc${i}" onclick="flipMem(${i})">
+          <div style="display:flex;align-items:center;justify-content:center;font-size:1.4rem;">🃏</div>
+          <div class="mem-back">${c.txt}</div>
+        </div>`).join('')}
+      </div>
+      ${matched===pairs.length?`<div class="feedback show good" style="margin-top:10px;">🎉 You matched all pairs! Memory Champion! 🏆</div><button class="btn-primary" style="margin-top:10px;" onclick="earnBadge('memory_champ');showWin('Memory Game Complete! 🧠','You are a Memory Champion!',70,'memory_champ')">Collect Reward 🏆</button>`:''}
+    </div>`;
+  }
+  window.flipMem=function(i){
+    if(lock||cards[i].flipped||cards[i].matched)return;
+    cards[i].flipped=true;flipped.push(i);render();
+    if(flipped.length===2){
+      lock=true;
+      let [a,b]=flipped;
+      if(cards[a].txt===cards[b].pair&&cards[b].txt===cards[a].pair){
+        cards[a].matched=cards[b].matched=true;
+        matched++;addCoins(12);toast('+12 🪙 Match!',true);
+        flipped=[];lock=false;render();
+      }else{
+        setTimeout(()=>{
+          cards[a].flipped=cards[b].flipped=false;
+          flipped=[];lock=false;render();
+        },900);
+      }
+    }
+  };
+  render();
+},
+
+// ---- WHEEL ----
+wheel:function(){
+  setProgress(1,1);
+  const segments=[
+    {label:'Quiz Time! 🎯',color:'#7C3AED'},
+    {label:'Say it! 🔊',color:'#EC4899'},
+    {label:'+20 Coins! 🪙',color:'#F59E0B'},
+    {label:'Vocab Flash ⚡',color:'#06B6D4'},
+    {label:'Grammar! 📚',color:'#10B981'},
+    {label:'Double XP! ⬆️',color:'#3B82F6'},
+    {label:'Spell It! ✏️',color:'#EF4444'},
+    {label:'Free Turn! 🎁',color:'#8B5CF6'},
+  ];
+  let spinning=false,angle=0;
+  const challenges={
+    'Quiz Time! 🎯':()=>makeQuiz('A "receipt" is...?',['Money you borrow','Paper after buying','A type of wallet','A bank'],  'Paper after buying','wheelNext()'),
+    'Say it! 🔊':()=>`<p style="font-size:1rem;margin-bottom:10px;">Say this sentence out loud! 🔊</p>
+      <div style="background:var(--card2);border-radius:12px;padding:14px;font-size:1.1rem;font-weight:700;">"I would like to pay with my credit card, please." ${ttsBtn("I would like to pay with my credit card, please.")}</div>
+      <button class="btn-primary" style="margin-top:12px;" onclick="addCoins(15);toast('Well done! +15 🪙',true);">I said it! +15 🪙</button>`,
+    '+20 Coins! 🪙':()=>{addCoins(20);toast('Lucky! +20 🪙',true);return`<div class="feedback show good" style="font-size:1.2rem;">🎉 Lucky! You earned +20 🪙!</div>`;},
+    'Vocab Flash ⚡':()=>`<p>What is this? 👜 ${ttsBtn("wallet")}</p>${makeQuiz('👜 This is a ___.',['receipt','wallet','bill','loan'],'wallet','wheelNext()')}`,
+    'Grammar! 📚':()=>makeQuiz('"The blue sneakers belong to Tom." → "The blue sneakers are ___."',['him','his','he','her'],'his','wheelNext()'),
+    'Double XP! ⬆️':()=>{addCoins(30);toast('DOUBLE XP! +30 🪙',true);return`<div class="feedback show good" style="font-size:1.2rem;">⚡ DOUBLE XP! +30 🪙!</div>`;},
+    'Spell It! ✏️':()=>`<p style="margin-bottom:10px;">Spell the word for this image: 🏦</p>${makeFillBlank('<input class="blank-input" id="spell1" placeholder="???">','bank','A place to save money','wheelNext()')}`,
+    'Free Turn! 🎁':()=>{addCoins(10);toast('Free turn! +10 🪙',true);return`<div class="feedback show good">🎁 Free Turn! +10 🪙! Spin again!</div>`;},
+  };
+  window.wheelNext=function(){renderWheel('');};
+  function drawWheel(rot){
+    let cv=document.getElementById('wheel');
+    if(!cv)return;
+    let ctx=cv.getContext('2d'),n=segments.length,r=cv.width/2;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    segments.forEach((s,i)=>{
+      let start=rot+i*(2*Math.PI/n),end=start+(2*Math.PI/n);
+      ctx.beginPath();ctx.moveTo(r,r);ctx.arc(r,r,r-4,start,end);ctx.closePath();
+      ctx.fillStyle=s.color;ctx.fill();ctx.strokeStyle='#0F0A1E';ctx.lineWidth=2;ctx.stroke();
+      ctx.save();ctx.translate(r,r);ctx.rotate(start+(2*Math.PI/n)/2);
+      ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='bold 11px Nunito,sans-serif';
+      ctx.fillText(s.label,r-10,4);ctx.restore();
+    });
+    // arrow
+    ctx.fillStyle=segments[0].color;
+    ctx.beginPath();ctx.moveTo(r*2-4,r);ctx.lineTo(r*2+12,r-8);ctx.lineTo(r*2+12,r+8);ctx.closePath();
+    ctx.fillStyle=segments[0].color;ctx.fill();
+  }
+  function renderWheel(challenge){
+    let size=Math.min(280,window.innerWidth-60);
+    document.getElementById('act-content').innerHTML=`
+    <div class="card">
+      <h4>🎡 Spin the Wheel!</h4>
+      <div class="wheel-wrap">
+        <div style="position:relative;display:inline-block;">
+          <canvas id="wheel" width="${size}" height="${size}"></canvas>
+          <div style="position:absolute;right:-16px;top:50%;transform:translateY(-50%);font-size:1.5rem;">▶</div>
+        </div>
+        <div class="spin-result" id="spin-result">${challenge?'':'Spin to get a challenge!'}</div>
+        <button class="spin-btn" id="spin-btn" onclick="doSpin()" ${spinning?'disabled':''}>SPIN! 🎡</button>
+      </div>
+      ${challenge?`<div class="card" style="margin-top:14px;">${challenge}</div>`:''}
+      <button class="next-btn show" style="margin-top:14px;" onclick="earnBadge('lucky_spinner');showWin('Spin & Win Complete! 🎡','You are a Lucky Spinner!',60,'lucky_spinner')">🏆 Finish</button>
+    </div>`;
+    drawWheel(0);
+  }
+  window.doSpin=function(){
+    if(spinning)return;spinning=true;
+    let extra=Math.PI*2*(4+Math.random()*4);
+    let finalAngle=angle+extra;
+    let start=null,duration=3000;
+    function step(ts){
+      if(!start)start=ts;
+      let progress=(ts-start)/duration;
+      if(progress>=1){
+        angle=finalAngle%(Math.PI*2);
+        let segIdx=Math.floor(segments.length-(angle/(Math.PI*2)*segments.length))%segments.length;
+        let seg=segments[segIdx];
+        document.getElementById('spin-result').textContent='→ '+seg.label;
+        spinning=false;
+        let ch=challenges[seg.label];
+        let html=typeof ch==='function'?ch():'';
+        let cont=document.querySelector('.card');
+        if(cont&&html){
+          let extra=document.createElement('div');extra.className='card';extra.style.marginTop='14px';
+          extra.innerHTML=html;cont.appendChild(extra);
+        }
+        return;
+      }
+      let ease=progress<.5?4*progress*progress*progress:.5*(1-Math.pow(-2*progress+2,3));
+      let cur=angle+extra*ease;
+      drawWheel(cur);
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  };
+  renderWheel('');
+},
+
+};// end ZONES
+
+// ============================================================
+// WIN
+// ============================================================
+function showWin(title,sub,coinReward,badgeKey){
+  if(badgeKey)earnBadge(badgeKey);
+  addCoins(coinReward);
+  document.getElementById('win-title').textContent=title;
+  document.getElementById('win-sub').textContent=sub;
+  document.getElementById('win-coins').textContent='+'+coinReward+' 🪙 Earned!';
+  let bd=document.getElementById('win-badges');
+  bd.innerHTML='';
+  if(badgeKey&&BADGE_DEFS[badgeKey]){
+    let b=BADGE_DEFS[badgeKey];
+    bd.innerHTML=`<div class="badge earned">${b.icon} ${b.label}</div>`;
+  }
+  document.getElementById('win-screen').classList.add('show');
+}
+function closeWin(){
+  document.getElementById('win-screen').classList.remove('show');
+  goHome();
+}
+
+
+</script>
+</body>
+</html>
